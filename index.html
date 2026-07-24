@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Fable 5 — Guia prático de uso</title>
+<style>
+  :root{
+    --bg: #03120D;
+    --bg-deep: #010907;
+    --surface: #0A2620;
+    --surface-2: #0F3229;
+    --line: rgba(244,251,248,0.09);
+    --line-strong: rgba(244,251,248,0.16);
+    --fg: #F4FBF8;
+    --fg-muted: #9FC2B7;
+    --accent: #00DDA6;
+    --accent-hover: #00C894;
+    --chart-secondary: #C97B4A;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin: 0;
+    background:
+      radial-gradient(ellipse 900px 500px at 50% 0%, rgba(0,221,166,0.07) 0%, rgba(0,221,166,0) 60%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+    background-attachment: fixed;
+    color: var(--fg);
+    font-family: var(--font-sans);
+    position: relative;
+  }
+
+  body::after{
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  }
+
+  .page{
+    position: relative;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.25rem, 5vw, 2rem) 4rem;
+    overflow-x: hidden;
+  }
+
+  .page::before{
+    content: "";
+    position: absolute;
+    inset: -4% -10% auto -10%;
+    height: 320px;
+    background: radial-gradient(circle, rgba(0,221,166,0.09) 0%, rgba(0,221,166,0) 68%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page > *{ position: relative; z-index: 1; }
+
+  .eyebrow{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .eyebrow::before{
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,221,166,0.2);
+  }
+
+  .hero{ margin-top: 1.5rem; }
+
+  h1{
+    font-size: clamp(1.9rem, 4.6vw, 2.85rem);
+    line-height: 1.12;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    margin: 0.5em 0 0;
+  }
+
+  .lede{
+    margin: 1.1rem 0 0;
+    max-width: 52ch;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--fg-muted);
+  }
+
+  /* table of contents */
+  .toc{
+    margin-top: 2.25rem;
+    border: 1px solid var(--line);
+    border-top-color: var(--line-strong);
+    border-radius: 6px;
+    padding: 1.25rem 1.5rem;
+    background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+    box-shadow: 0 24px 48px -28px rgba(0,0,0,0.65);
+  }
+
+  .toc-title{
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin: 0 0 0.85rem;
+  }
+
+  .toc ol{
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .toc a{
+    color: var(--fg);
+    text-decoration: none;
+    font-size: 0.9375rem;
+    display: flex;
+    gap: 0.65rem;
+  }
+
+  .toc a:hover{ color: var(--accent); }
+
+  .toc-num{
+    font-family: var(--font-mono);
+    color: var(--accent);
+    flex: none;
+  }
+
+  section{ margin-top: clamp(2.75rem, 6vw, 4rem); }
+
+  /* long-task advantage diagram */
+  .diagram{
+    border-top: 1px solid var(--line);
+    padding-top: 2rem;
+  }
+
+  .diagram h2{ margin-bottom: 0.4rem; }
+
+  .diagram .lede-small{
+    margin: 0 0 1.5rem;
+    max-width: 56ch;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--fg-muted);
+  }
+
+  .chart-card{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top-color: var(--line-strong);
+    border-radius: 6px;
+    padding: 1.5rem 1.5rem 1.25rem;
+    box-shadow: 0 20px 40px -26px rgba(0,0,0,0.6);
+  }
+
+  .legend{
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--fg-muted);
+  }
+
+  .legend-item{ display: inline-flex; align-items: center; gap: 0.5em; }
+
+  .legend-swatch{
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .chart-svg{ width: 100%; height: auto; display: block; }
+
+  .chart-caption{
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--fg-muted);
+    opacity: 0.85;
+    font-style: italic;
+  }
+
+  .usecase{
+    border-top: 1px solid var(--line);
+    padding-top: 2rem;
+  }
+
+  .usecase-head{
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .usecase-num{
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    color: var(--accent);
+  }
+
+  .usecase-icon{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    background: rgba(0,221,166,0.1);
+    color: var(--accent);
+    flex: none;
+  }
+
+  h2{
+    font-size: clamp(1.25rem, 2.6vw, 1.5rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .usecase p{
+    margin: 0.9rem 0 0;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--fg-muted);
+    max-width: 58ch;
+  }
+
+  .usecase p strong{ color: var(--fg); font-weight: 600; }
+
+  .prompt-box{
+    margin-top: 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top-color: var(--line-strong);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px -26px rgba(0,0,0,0.6);
+  }
+
+  .prompt-box-header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 1rem;
+    background: rgba(0,0,0,0.15);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .prompt-tag{
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+
+  .copy-btn{
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid rgba(0,221,166,0.4);
+    border-radius: 3px;
+    padding: 0.3rem 0.65rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .copy-btn:hover{ background: rgba(0,221,166,0.12); }
+
+  .copy-btn:focus-visible{
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+
+  .prompt-box pre{
+    margin: 0;
+    padding: 1.1rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: var(--fg);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  /* comparison table */
+  .compare h2{ margin-bottom: 0.4rem; }
+  .compare .lede-small{
+    margin: 0 0 1.5rem;
+    font-size: 0.9375rem;
+    color: var(--fg-muted);
+  }
+
+  .table-wrap{
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-top-color: var(--line-strong);
+    border-radius: 6px;
+    box-shadow: 0 20px 40px -26px rgba(0,0,0,0.6);
+  }
+
+  table{
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 560px;
+    font-size: 0.9rem;
+  }
+
+  th, td{
+    text-align: left;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--line);
+    line-height: 1.45;
+  }
+
+  thead th{
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    background: var(--surface);
+    font-weight: 500;
+  }
+
+  tbody th{
+    font-weight: 600;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+
+  tbody td{ color: var(--fg-muted); }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td{ border-bottom: none; }
+
+  td.highlight, th.highlight{
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .disclaimer{
+    margin-top: 0.9rem;
+    font-size: 0.8125rem;
+    color: var(--fg-muted);
+    opacity: 0.85;
+  }
+
+  .cta{
+    position: relative;
+    background: linear-gradient(165deg, var(--surface-2) 0%, var(--surface) 70%, var(--bg-deep) 130%);
+    border: 1px solid var(--line);
+    border-top-color: var(--line-strong);
+    border-radius: 8px;
+    padding: clamp(2.25rem, 5vw, 3.25rem);
+    text-align: center;
+    box-shadow: 0 32px 64px -30px rgba(0,0,0,0.7);
+    overflow: hidden;
+  }
+
+  .cta::before{
+    content: "";
+    position: absolute;
+    inset: -40% -20% auto -20%;
+    height: 200px;
+    background: radial-gradient(circle, rgba(0,221,166,0.16) 0%, rgba(0,221,166,0) 70%);
+    pointer-events: none;
+  }
+
+  .cta > *{ position: relative; }
+
+  .cta h2{ margin-bottom: 0.75rem; }
+
+  .cta p{
+    margin: 0 auto 1.75rem;
+    max-width: 42ch;
+    color: var(--fg-muted);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .btn{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    background: var(--accent);
+    color: var(--bg-deep);
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+    padding: 0.9rem 1.75rem;
+    border-radius: 4px;
+    box-shadow: 0 12px 28px -10px rgba(0,221,166,0.45);
+    transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .btn:hover{
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 16px 34px -10px rgba(0,221,166,0.55);
+  }
+
+  .btn:focus-visible{
+    outline: 2px solid var(--fg);
+    outline-offset: 3px;
+  }
+
+  .ps{
+    margin-top: 1.5rem;
+    font-size: 0.875rem;
+    color: var(--fg-muted);
+    font-style: italic;
+  }
+
+  footer{
+    margin-top: clamp(3rem, 7vw, 4rem);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+
+  .brand{
+    font-family: var(--font-mono);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--fg);
+  }
+
+  .tagline{
+    font-size: 0.85rem;
+    color: var(--fg-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .btn, .copy-btn{ transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <span class="eyebrow">Guia prático · Claude Fable 5</span>
+
+  <header class="hero">
+    <h1>Os melhores usos empresariais do Claude Fable 5</h1>
+    <p class="lede">A Anthropic liberou o Fable 5, o modelo mais avançado que já lançou. Aqui vai onde ele realmente faz diferença no dia a dia — com prompt pronto pra cada caso.</p>
+  </header>
+
+  <nav class="toc" aria-label="Sumário">
+    <p class="toc-title">Neste guia</p>
+    <ol>
+      <li><a href="#vantagem"><span class="toc-num">01</span> Por que ele aguenta tarefa longa sem perder o fio</a></li>
+      <li><a href="#uso-1"><span class="toc-num">02</span> Analisar contrato e apontar ponto de risco</a></li>
+      <li><a href="#uso-2"><span class="toc-num">03</span> Escrever e revisar código de automação interna</a></li>
+      <li><a href="#uso-3"><span class="toc-num">04</span> Pesquisa aprofundada cruzando várias fontes</a></li>
+      <li><a href="#uso-4"><span class="toc-num">05</span> Planejamento estratégico a partir de reunião gravada</a></li>
+      <li><a href="#uso-5"><span class="toc-num">06</span> Raciocínio passo a passo em pergunta técnica complexa</a></li>
+      <li><a href="#comparativo"><span class="toc-num">07</span> Diferença pra outros modelos</a></li>
+    </ol>
+  </nav>
+
+  <section class="diagram" id="vantagem">
+    <h2>Por que ele aguenta tarefa longa sem perder o fio</h2>
+    <p class="lede-small">Em tarefa curta, a diferença entre modelos quase não aparece. É quando a tarefa fica longa e complexa — muitas etapas, muito contexto pra manter — que a maioria dos modelos começa a "esquecer" o que veio antes. O Fable 5 foi construído pra manter a qualidade mesmo aí.</p>
+
+    <div class="chart-card">
+      <div class="legend">
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span>Claude Fable 5</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--chart-secondary)"></span>Modelo padrão de mercado</span>
+      </div>
+      <svg class="chart-svg" viewBox="0 0 640 220" role="img" aria-labelledby="chart-title chart-desc">
+        <title id="chart-title">Qualidade da resposta mantida ao longo da tarefa</title>
+        <desc id="chart-desc">Diagrama conceitual: a linha do Claude Fable 5 se mantém alta do início ao fim da tarefa; a linha do modelo padrão de mercado cai conforme a tarefa fica mais longa e complexa.</desc>
+
+        <!-- baseline -->
+        <line x1="40" y1="192" x2="600" y2="192" stroke="var(--line-strong)" stroke-width="1"/>
+
+        <!-- modelo padrão: declining -->
+        <polyline points="40,58 200,92 360,130 480,158 600,178"
+          fill="none" stroke="var(--chart-secondary)" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="600" cy="178" r="4.5" fill="var(--chart-secondary)"/>
+
+        <!-- fable 5: sustained -->
+        <polyline points="40,50 200,44 360,47 480,42 600,45"
+          fill="none" stroke="var(--accent)" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="600" cy="45" r="4.5" fill="var(--accent)"/>
+
+        <!-- direct labels -->
+        <text x="606" y="41" font-family="ui-monospace, monospace" font-size="12" fill="var(--accent)">Fable 5</text>
+        <text x="606" y="183" font-family="ui-monospace, monospace" font-size="12" fill="var(--chart-secondary)">Padrão</text>
+
+        <!-- axis captions -->
+        <text x="40" y="212" font-family="-apple-system, sans-serif" font-size="12" fill="var(--fg-muted)">Tarefa curta e simples</text>
+        <text x="600" y="212" text-anchor="end" font-family="-apple-system, sans-serif" font-size="12" fill="var(--fg-muted)">Tarefa longa e complexa</text>
+      </svg>
+      <p class="chart-caption">Ilustração conceitual do comportamento relatado em uso — não é um benchmark numérico.</p>
+    </div>
+  </section>
+
+  <section class="usecase" id="uso-1">
+    <div class="usecase-head">
+      <span class="usecase-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="3" width="12" height="17" rx="1.3"/>
+          <line x1="8" y1="7.5" x2="14" y2="7.5"/>
+          <line x1="8" y1="10.8" x2="14" y2="10.8"/>
+          <line x1="8" y1="14.1" x2="12" y2="14.1"/>
+          <circle cx="17.3" cy="16.6" r="3"/>
+          <line x1="17.3" y1="15.1" x2="17.3" y2="16.9"/>
+          <circle cx="17.3" cy="18.1" r="0.2" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+      <h2>Analisar contrato e apontar ponto de risco</h2>
+    </div>
+    <p>Ele lê o documento inteiro — não só o resumo das primeiras páginas — e sinaliza cláusula por cláusula onde está o risco. Uso típico: primeira triagem de contrato antes de ir pro jurídico.</p>
+    <div class="prompt-box">
+      <div class="prompt-box-header">
+        <span class="prompt-tag">Prompt pronto — triagem de risco</span>
+        <button class="copy-btn" data-copy-target="prompt-1">Copiar</button>
+      </div>
+      <pre id="prompt-1">Leia o contrato anexado por completo. Liste, em ordem de gravidade, as cláusulas que representam risco para [empresa] — foque em multa, prazo, exclusividade e responsabilidade. Para cada uma, explique em 1-2 frases por que é um risco e sugira uma reformulação mais segura.</pre>
+    </div>
+  </section>
+
+  <section class="usecase" id="uso-2">
+    <div class="usecase-head">
+      <span class="usecase-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9,7 4,12 9,17"/>
+          <polyline points="15,7 20,12 15,17"/>
+          <line x1="13.5" y1="5.5" x2="10.5" y2="18.5"/>
+        </svg>
+      </span>
+      <h2>Escrever e revisar código de automação interna</h2>
+    </div>
+    <p>Consegue segurar um projeto inteiro na cabeça — vários arquivos, dependência entre eles — sem perder a consistência no meio do caminho. Uso típico: revisar um script de automação antes de colocar em produção.</p>
+    <div class="prompt-box">
+      <div class="prompt-box-header">
+        <span class="prompt-tag">Prompt pronto — revisão de código</span>
+        <button class="copy-btn" data-copy-target="prompt-2">Copiar</button>
+      </div>
+      <pre id="prompt-2">Revise o script anexado, que automatiza [descreva a tarefa]. Aponte: (1) qualquer ponto que possa falhar silenciosamente, (2) tratamento de erro faltando, (3) trechos que dá pra simplificar sem mudar o comportamento. Explique cada apontamento antes de sugerir a correção.</pre>
+    </div>
+  </section>
+
+  <section class="usecase" id="uso-3">
+    <div class="usecase-head">
+      <span class="usecase-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="10" r="5.2"/>
+          <circle cx="15" cy="10" r="5.2"/>
+          <circle cx="12" cy="15.2" r="5.2"/>
+        </svg>
+      </span>
+      <h2>Pesquisa aprofundada cruzando várias fontes</h2>
+    </div>
+    <p>Em vez de resumir uma fonte por vez, ele cruza documentos, relatórios e anotações diferentes e junta tudo numa resposta coerente. Uso típico: montar um panorama de mercado a partir de material disperso.</p>
+    <div class="prompt-box">
+      <div class="prompt-box-header">
+        <span class="prompt-tag">Prompt pronto — pesquisa cruzada</span>
+        <button class="copy-btn" data-copy-target="prompt-3">Copiar</button>
+      </div>
+      <pre id="prompt-3">Cruze as informações dos documentos anexados [liste as fontes] sobre [tema]. Identifique onde as fontes concordam, onde divergem e o que fica sem resposta. Feche com um resumo executivo de até 6 linhas para quem não vai ler os documentos originais.</pre>
+    </div>
+  </section>
+
+  <section class="usecase" id="uso-4">
+    <div class="usecase-head">
+      <span class="usecase-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="1.5"/>
+          <polyline points="7.5,12 9.5,14 13,9.5"/>
+          <line x1="7.5" y1="16.5" x2="16.5" y2="16.5"/>
+        </svg>
+      </span>
+      <h2>Planejamento estratégico a partir de reunião gravada</h2>
+    </div>
+    <p>Pega a transcrição de uma reunião longa e transforma em plano de ação — sem perder decisão tomada no meio da conversa. Uso típico: transformar reunião de planejamento em documento que o time realmente usa.</p>
+    <div class="prompt-box">
+      <div class="prompt-box-header">
+        <span class="prompt-tag">Prompt pronto — reunião em plano</span>
+        <button class="copy-btn" data-copy-target="prompt-4">Copiar</button>
+      </div>
+      <pre id="prompt-4">A partir da transcrição anexada da reunião de [tema], monte um plano de ação com: (1) decisões tomadas, (2) responsável por cada uma, (3) prazo mencionado (ou "sem prazo definido"), (4) pontos que ficaram em aberto e precisam de decisão. Organize em ordem de prioridade.</pre>
+    </div>
+  </section>
+
+  <section class="usecase" id="uso-5">
+    <div class="usecase-head">
+      <span class="usecase-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="4,18 4,14 9,14 9,10 14,10 14,6 20,6"/>
+        </svg>
+      </span>
+      <h2>Raciocínio passo a passo em pergunta técnica complexa</h2>
+    </div>
+    <p>Mostra o caminho, não só a resposta final — o que ajuda o time a validar cada etapa em vez de confiar cegamente. Uso típico: decisão técnica onde o "porquê" importa tanto quanto o resultado.</p>
+    <div class="prompt-box">
+      <div class="prompt-box-header">
+        <span class="prompt-tag">Prompt pronto — raciocínio explicado</span>
+        <button class="copy-btn" data-copy-target="prompt-5">Copiar</button>
+      </div>
+      <pre id="prompt-5">Preciso decidir entre [opção A] e [opção B] para resolver [problema técnico]. Raciocine passo a passo: liste as premissas que está assumindo, avalie cada opção nesses critérios [ex: custo, manutenção, risco], e só depois recomende uma — deixando claro em que ponto do raciocínio a decisão poderia mudar.</pre>
+    </div>
+  </section>
+
+  <section class="compare" id="comparativo">
+    <span class="usecase-num" style="display:block;margin-bottom:0.5rem;">07</span>
+    <h2>Diferença pra outros modelos</h2>
+    <p class="lede-small">Direto ao ponto: onde o Fable 5 se destaca e onde um modelo mais rápido ainda é a escolha certa.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Critério</th>
+            <th scope="col" class="highlight">Claude Fable 5</th>
+            <th scope="col">Modelo padrão de mercado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Tarefa longa e com muitas etapas</th>
+            <td class="highlight">Mantém o fio do início ao fim</td>
+            <td>Tende a perder contexto no meio</td>
+          </tr>
+          <tr>
+            <th scope="row">Raciocínio complexo</th>
+            <td class="highlight">Passo a passo, verificável</td>
+            <td>Resposta direta, difícil de auditar</td>
+          </tr>
+          <tr>
+            <th scope="row">Custo por resposta</th>
+            <td>Mais alto</td>
+            <td class="highlight">Mais baixo</td>
+          </tr>
+          <tr>
+            <th scope="row">Melhor encaixe</th>
+            <td class="highlight">Análise, decisão crítica, tarefa longa</td>
+            <td>Tarefa curta e repetitiva</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="disclaimer">Comparativo direcional, baseado no comportamento típico de cada categoria de modelo — não um benchmark formal. Vale testar com sua própria tarefa antes de decidir.</p>
+  </section>
+
+  <section class="cta">
+    <h2>Quer ver onde isso encaixa na sua operação?</h2>
+    <p>Uma conversa de 60 minutos, sem compromisso, pra mapear onde o Claude Fable 5 faz diferença de verdade no seu dia a dia.</p>
+    <a class="btn" href="https://cal.com/paulo-cesar-oppo/60min" target="_blank" rel="noopener">Agendar reunião →</a>
+    <p class="ps">PS.: se quiser ligar isso direto ao seu sistema, a gente ajuda também.</p>
+  </section>
+
+  <footer>
+    <span class="brand">OPPO</span>
+    <span class="tagline">Infraestrutura de IA para empresas</span>
+  </footer>
+</div>
+
+<script>
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var target = document.getElementById(btn.getAttribute('data-copy-target'));
+      var text = target.textContent;
+      var ok = false;
+      try{
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      }catch(e){ ok = false; }
+      var original = btn.textContent;
+      btn.textContent = ok ? 'Copiado ✓' : 'Selecione e copie';
+      setTimeout(function(){ btn.textContent = original; }, 1600);
+    });
+  });
+</script>
+
+</body>
+</html>
